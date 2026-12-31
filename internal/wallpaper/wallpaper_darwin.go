@@ -187,8 +187,7 @@ func patchDesktops(node any, choice map[string]any) int {
 func restartWallpaperAgent(ctx context.Context) error {
 	// nolint: gosec
 	if out, err := exec.CommandContext(ctx, "killall", "WallpaperAgent").CombinedOutput(); err != nil {
-		var exit *exec.ExitError
-		if !errors.As(err, &exit) {
+		if _, ok := errors.AsType[*exec.ExitError](err); !ok {
 			return fmt.Errorf("restarting WallpaperAgent: %w: %s", err, out)
 		}
 	}
