@@ -60,7 +60,9 @@ func run(cmd *cobra.Command, path string) error {
 		return fmt.Errorf("token flag parse failed: %w", err)
 	}
 
-	pterm.Info.Printf("token: %s\n", t)
+	if t == "" {
+		t = tokenDefault()
+	}
 
 	s, err := cmd.Flags().GetString(flagSize)
 	if err != nil {
@@ -105,6 +107,6 @@ func Register(root *cobra.Command, path *string) {
 	)
 	cmd.Flags().StringP(flagSize, "s", "full", "Image size on unsplash: small, regular, full and raw")
 	cmd.Flags().IntP(flagCount, "n", defaultCount, "The number of photos to return")
-	cmd.Flags().StringP(flagToken, "t", tokenDefault(), "The unsplash api token (env: GOSIMAC_UNSPLASH_TOKEN)")
+	cmd.Flags().StringP(flagToken, "t", "", "The unsplash api token (env: GOSIMAC_UNSPLASH_TOKEN)")
 	root.AddCommand(cmd)
 }
