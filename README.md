@@ -1,118 +1,93 @@
-<h1 align="center"> Go Si Mac </h1>
+# gosimac
 
 <p align="center">
-  <img alt="GitHub Release" src="https://img.shields.io/github/v/release/1995parham/gosimac?style=for-the-badge&logo=github">
-  <img alt="GitHub Actions Workflow Status" src="https://img.shields.io/github/actions/workflow/status/1995parham/gosimac/lint.yaml?style=for-the-badge&logo=github">
-  <img alt="GitHub Release Date" src="https://img.shields.io/github/release-date/1995parham/gosimac?style=for-the-badge&logo=github">
+<img alt="gosimac: a new wallpaper whenever you want. A panda on a ladder smooths a picture of a mountain lake onto a giant monitor." src=".github/assets/banner.webp" width="100%">
 </p>
 
-## Introduction
+[![release](https://img.shields.io/github/v/release/1995parham/gosimac?style=flat-square&logo=github&color=FF6B5E)](https://github.com/1995parham/gosimac/releases/latest)
+[![lint](https://img.shields.io/github/actions/workflow/status/1995parham/gosimac/lint.yaml?branch=main&style=flat-square&logo=githubactions&logoColor=white&label=lint)](https://github.com/1995parham/gosimac/actions/workflows/lint.yaml)
+[![Go version](https://img.shields.io/github/go-mod/go-version/1995parham/gosimac?style=flat-square&logo=go&logoColor=white&color=00ADD8)](go.mod)
+[![License: GPL-2.0](https://img.shields.io/badge/license-GPL--2.0-F7A072?style=flat-square)](LICENSE)
 
-_GoSiMac_ downloads Bing's daily wallpapers, Unsplash's random images, etc. for you to have a beautiful wallpaper on your desktop whenever you want.
-Personally, I wrote this to have fun and help one of my friends who are not among us right now. :disappointed:
+Go Si Mac downloads beautiful photos from Bing, Unsplash and Pexels, and can set one as your wallpaper. I wrote it for fun, and to help a friend who is no longer with us.
 
-## Usage
+- 🌄 **Three sources.** The daily pictures of Bing, and any search on Unsplash or Pexels.
+- 🖥️ **Every screen and every space.** On macOS, `--set` changes the wallpaper on all of them, not only the one you are looking at.
+- 🗂️ **Your own collection.** The pictures stay in one folder, and a picture you already have is not saved twice.
+- 📦 **One file.** It runs on macOS, Linux and Windows with nothing else to install.
+
+## Quick start
+
+**1. Install it** with Go, or take the file for your system from the [latest release](https://github.com/1995parham/gosimac/releases/latest).
 
 ```bash
-gosimac rev-4cbe101-dirty
-Fetch the wallpaper from Bings, Unsplash...
-
-Usage:
-  GoSiMac [command]
-
-Available Commands:
-  bing        fetches images from https://bing.com
-  completion  Generate the autocompletion script for the specified shell
-  help        Help about any command
-  unsplash    fetches images from https://unsplash.org
-
-Flags:
-  -h, --help          help for GoSiMac
-  -p, --path string   A path to where photos are stored (default "/home/parham/Pictures/GoSiMac")
-
-Use "GoSiMac [command] --help" for more information about a command.
-
+go install github.com/1995parham/gosimac@latest
 ```
 
-As an example, the following command downloads 10 images from unsplash while using Tehran as a search query.
-Please note that the proxy setup is related to Iranian sanctions and you may not need to setup any proxy
-to use gosimac.
+**2. Get some pictures.** They go to the `GoSiMac` folder inside your pictures folder; `--path` names another one.
+
+```bash
+gosimac bing                      # the latest pictures of Bing
+gosimac unsplash -q Tehran -n 10  # ten photos of Tehran
+```
+
+**3. Put one on your desktop** (macOS only, for now).
+
+```bash
+gosimac bing --set
+```
+
+`--set` picks one of the new pictures at random. When nothing new came, it picks from the ones it already had.
+
+## Commands
+
+| Command | Short | What it gets | Its own options |
+| --- | --- | --- | --- |
+| `gosimac bing` | `b` | the daily pictures of [Bing](https://bing.com) | `--index` of the first picture |
+| `gosimac unsplash` | `u` | photos from [Unsplash](https://unsplash.com) | `--query`, `--orientation`, `--size`, `--token` |
+| `gosimac pexels` | `p` | photos from [Pexels](https://pexels.com) | `--query`, `--orientation`, `--size` |
+
+Every source takes `--number` (10 by default), `--path` and `--set`. `gosimac <command> --help` lists the values of each option.
+
+To use your own API keys, set `GOSIMAC_UNSPLASH_TOKEN` or `GOSIMAC_PEXELS_API_KEY`.
+
+<details>
+<summary><b>Behind a proxy</b></summary>
+
+Some of these sites are blocked in Iran. gosimac uses the usual proxy variables:
 
 ```bash
 export http_proxy="http://127.0.0.1:1080"
 export https_proxy="http://127.0.0.1:1080"
-
-gosimac u -q Tehran -n 10
+gosimac unsplash -q Tehran -n 10
 ```
+
+In PowerShell:
 
 ```powershell
-set http_proxy "http://127.0.0.1:1080"
-set https_proxy "http://127.0.0.1:1080"
 $env:HTTP_PROXY = "http://127.0.0.1:1080"
 $env:HTTPS_PROXY = "http://127.0.0.1:1080"
-
-gosimac u -q Tehran -n 10
-
+gosimac unsplash -q Tehran -n 10
 ```
 
-By default, _gosimac_ stores images in `$XDG_PICTURES_DIR/GoSiMac (e.g. $HOME/Pictures/GoSiMac)`.
+</details>
 
-## Setting the wallpaper (macOS)
+<details>
+<summary><b>How it sets the wallpaper on macOS</b></summary>
 
-Pass the `--set` flag to any command and _gosimac_ will pick one of the images it
-just downloaded (at random) and set it as your desktop wallpaper. If the run brought
-nothing new down, it falls back to the images already in your library. This is
-currently supported on macOS; on other operating systems the flag is a no-op that
-reports it is unsupported.
+macOS keeps a separate wallpaper for every space, and for every display in a space. gosimac writes them all. On macOS Sonoma and later it rewrites `~/Library/Application Support/com.apple.wallpaper` and restarts `WallpaperAgent`; on older releases it uses `osascript`. On other systems `--set` only says that it is not supported.
 
-macOS keeps a separate wallpaper setting for every space, and for every display
-within a space. _gosimac_ writes them all, so the image applies across all your
-spaces and monitors rather than only the one you happen to be looking at. On macOS
-Sonoma and later this means rewriting `~/Library/Application Support/com.apple.wallpaper`
-and restarting `WallpaperAgent`; on older releases it falls back to `osascript`.
+</details>
 
-```bash
-gosimac bing --set          # download today's Bing wallpaper and apply it
-gosimac u -q Tehran -n 10 --set
-```
+<details>
+<summary><b>Add a source</b></summary>
 
-## Contribution
+1. Write the source in `internal/<name>/source.go`. It asks its site for a list of `source.Image` (a name and a URL) and gives the list to `source.Download`, which saves the files and sets the wallpaper.
+2. Add its command in `internal/cmd/<name>/main.go`, with a `Register` function like the others.
+3. Call that `Register` in `internal/cmd/root.go`.
 
-For adding new source you only need to create a new sub-command in `cmd` package
-and then calling your new source with provided `path`. Also for saving images
-you can use the following helper function:
+</details>
 
-```go
-func (u *Unsplash) Store(name string, content io.ReadCloser) {
-        path := path.Join(
-                u.Path,
-                fmt.Sprintf("%s-%s.jpg", u.Prefix, name),
-        )
+## License
 
-        if _, err := os.Stat(path); err == nil {
-                pterm.Warning.Printf("%s is already exists\n", path)
-
-                return
-        }
-
-        file, err := os.Create(path)
-        if err != nil {
-                pterm.Error.Printf("os.Create: %v\n", err)
-
-                return
-        }
-
-        bytes, err := io.Copy(file, content)
-        if err != nil {
-                pterm.Error.Printf("io.Copy (%d bytes): %v\n", bytes, err)
-        }
-
-        if err := file.Close(); err != nil {
-                pterm.Error.Printf("(*os.File).Close: %v", err)
-        }
-
-        if err := content.Close(); err != nil {
-                pterm.Error.Printf("(*io.ReadCloser).Close: %v", err)
-        }
-}
-```
+[GPL-2.0](LICENSE). The illustration in the banner was made with an image model.
